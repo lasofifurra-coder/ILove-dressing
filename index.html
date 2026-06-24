@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ILoveDressing - Asesor de Estilo Inteligente con IA</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter para look minimalista de moda -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght=0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- FontAwesome para Iconos de Estilo -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        luxury: {
+                            50: '#FDFBF7',
+                            100: '#F3EFE6',
+                            200: '#E7DEC9',
+                            800: '#1F1E1A',
+                            900: '#12110E',
+                            gold: '#C5A880',
+                            goldHover: '#B3946C'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Animación de escáner láser */
+        @keyframes scan {
+            0%, 100% { top: 0%; opacity: 0.8; }
+            50% { top: 100%; opacity: 0.8; }
+        }
+        .scan-line {
+            animation: scan 3s infinite ease-in-out;
+        }
+        /* Custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F3EFE6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C5A880;
+            border-radius: 3px;
+        }
+        /* Estilos generales para inputs de cámara */
+        .camera-container video {
+            transform: scaleX(-1); /* Espejo natural */
+        }
+        /* Animación de Ondas de Audio TTS */
+        .audio-wave-bar {
+            animation: wave 1.2s ease-in-out infinite alternate;
+        }
+        @keyframes wave {
+            0% { height: 4px; }
+            100% { height: 20px; }
+        }
+    </style>
+</head>
+<body class="bg-luxury-50 text-luxury-900 font-sans min-h-screen flex flex-col antialiased selection:bg-luxury-200">
+
+    <!-- Navbar Premium -->
+    <header class="border-b border-luxury-200 bg-white/80 backdrop-blur-md sticky top-0 z-40 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <span class="text-luxury-gold text-2xl"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+                <div>
+                    <h1 class="font-serif text-2xl font-bold tracking-tight text-luxury-900">ILove <span class="text-luxury-gold italic font-normal">dressing</span></h1>
+                    <p class="text-[10px] tracking-widest text-gray-400 uppercase font-semibold">Tu espejo inteligente personal</p>
+                </div>
+            </div>
+            
+            <!-- Weather Quick Selector widget in Navbar -->
+            <div class="hidden lg:flex items-center gap-4 bg-luxury-100 px-4 py-2 rounded-full border border-luxury-200/50">
+                <span class="text-sm font-medium text-luxury-800 flex items-center gap-2">
+                    <span id="navWeatherIcon"><i class="fa-solid fa-cloud-sun text-luxury-gold"></i></span>
+                    <span id="navWeatherLabel">Sincronizado: Buenos Aires, 14°C</span>
+                </span>
+                <button onclick="openWeatherModal()" class="text-xs text-luxury-gold hover:underline font-semibold focus:outline-none">Cambiar clima</button>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Botón de Configuración API -->
+                <button onclick="openSettingsModal()" class="flex items-center justify-center h-10 w-10 bg-luxury-100 hover:bg-luxury-200 text-luxury-800 rounded-full transition-all border border-luxury-200 focus:outline-none" title="Configuración de IA">
+                    <i class="fa-solid fa-sliders"></i>
+                </button>
+                
+                <button onclick="toggleClosetDrawer()" class="relative flex items-center gap-2 bg-luxury-900 text-white hover:bg-luxury-800 text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full transition-all shadow-md focus:outline-none">
+                    <i class="fa-solid fa-shirt"></i>
+                    <span class="hidden sm:inline">Mi Placard</span>
+                    <span id="closetBadge" class="bg-luxury-gold text-white text-[10px] font-bold h-5 w-5 rounded-full flex items-center justify-center border-2 border-white">5</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Welcome banner -->
+        <div class="mb-8 text-center max-w-2xl mx-auto">
+            <span class="text-xs uppercase tracking-widest text-luxury-gold font-bold">Espejo Virtual con IA</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-semibold mt-1 mb-3">La ciencia de vestirse bien, simplificada.</h2>
+            <p class="text-gray-600 text-sm sm:text-base">Sácate una foto de cuerpo entero o usa nuestros ejemplos. Nuestro motor de Inteligencia Estilística analizará tus proporciones, paleta de colores y el clima de tu ciudad al instante.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- COLUMNA IZQUIERDA: Espejo Virtual, Selección de Medios (5 de 12 Cols) -->
+            <section class="lg:col-span-5 space-y-6">
+                
+                <div class="bg-white rounded-3xl border border-luxury-200 p-6 shadow-sm overflow-hidden relative">
+                    <h3 class="font-serif text-xl font-semibold mb-4 flex items-center gap-2">
+                        <span class="text-luxury-gold text-base"><i class="fa-solid fa-camera"></i></span>
+                        Paso 1: El Espejo Virtual
+                    </h3>
+
+                    <!-- Mirror Screen Viewport -->
+                    <div class="relative aspect-[3/4] w-full rounded-2xl bg-luxury-100 overflow-hidden border border-luxury-200 group flex flex-col items-center justify-center text-center p-4">
+                        
+                        <!-- Image Preview Element -->
+                        <img id="mirrorImagePreview" class="hidden w-full h-full object-cover transition-transform duration-500" src="" alt="Tu Outfit">
+
+                        <!-- Live Video Camera Element -->
+                        <div id="cameraContainer" class="hidden camera-container w-full h-full absolute inset-0 bg-black">
+                            <video id="webcamVideo" autoplay playsinline class="w-full h-full object-cover"></video>
+                        </div>
+
+                        <!-- Scanner Overlay Line -->
+                        <div id="scannerOverlay" class="hidden absolute inset-0 z-10 pointer-events-none">
+                            <div class="absolute inset-0 bg-luxury-gold/5"></div>
+                            <div class="scan-line absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-luxury-gold to-transparent shadow-[0_0_15px_#C5A880]"></div>
+                            <div class="absolute top-4 left-4 bg-black/80 text-white text-[10px] uppercase font-bold tracking-widest px-3 py-1.5 rounded-full flex items-center gap-2 backdrop-blur-md">
+                                <span class="h-2 w-2 rounded-full bg-red-500 animate-pulse"></span>
+                                <span id="scanStatusText">Procesando Silueta...</span>
+                            </div>
+                        </div>
+
+                        <!-- Empty Placeholder View -->
+                        <div id="mirrorPlaceholder" class="space-y-4 max-w-xs z-10">
+                            <div class="w-16 h-16 rounded-full bg-white flex items-center justify-center mx-auto text-luxury-gold shadow-sm">
+                                <i class="fa-solid fa-arrows-up-to-line text-2xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-sm text-luxury-800">Muéstranos tu conjunto</h4>
+                                <p class="text-xs text-gray-500 mt-1">Activa tu cámara para simular un espejo, sube un archivo o toca los ejemplos de abajo.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Media Controls Trigger Buttons -->
+                    <div class="grid grid-cols-2 gap-3 mt-4">
+                        <button onclick="startWebcam()" id="btnCamera" class="flex items-center justify-center gap-2 bg-luxury-100 hover:bg-luxury-200/70 text-luxury-800 text-xs font-semibold py-3 px-4 rounded-xl transition-all border border-luxury-200">
+                            <i class="fa-solid fa-video"></i>
+                            <span>Activar Cámara</span>
+                        </button>
+                        <label class="flex items-center justify-center gap-2 bg-luxury-100 hover:bg-luxury-200/70 text-luxury-800 text-xs font-semibold py-3 px-4 rounded-xl transition-all border border-luxury-200 cursor-pointer text-center">
+                            <i class="fa-solid fa-arrow-up-from-bracket"></i>
+                            <span>Subir Foto</span>
+                            <input type="file" id="fileUploader" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                        </label>
+                    </div>
+
+                    <!-- Snapshot trigger -->
+                    <div id="snapshotControls" class="hidden mt-3">
+                        <button onclick="captureSnapshot()" class="w-full bg-luxury-gold text-white hover:bg-luxury-goldHover font-semibold text-xs py-3 rounded-xl transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-circle-dot text-sm text-red-100 animate-pulse"></i>
+                            <span>¡Tomar Foto al Espejo!</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Selector de Silueta Corporal -->
+                <div class="bg-white rounded-3xl border border-luxury-200 p-6 shadow-sm">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h4 class="font-serif text-base font-semibold text-luxury-800">📐 Tu Proporción Corporal</h4>
+                            <p class="text-xs text-gray-500 mt-0.5">La IA balanceará las prendas según tu silueta fisionómica.</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-5 gap-2" id="bodyShapeContainer">
+                        <button onclick="selectBodyShape('reloj_de_arena')" id="shape_reloj_de_arena" class="shape-btn border border-luxury-gold bg-luxury-100 text-luxury-900 rounded-xl p-2 text-center transition-all flex flex-col items-center gap-1 focus:outline-none">
+                            <span class="text-lg"><i class="fa-solid fa-hourglass-half"></i></span>
+                            <span class="text-[9px] font-bold tracking-tight">Reloj Arena</span>
+                        </button>
+                        <button onclick="selectBodyShape('pera')" id="shape_pera" class="shape-btn border border-luxury-200 hover:border-luxury-gold rounded-xl p-2 text-center transition-all flex flex-col items-center gap-1 focus:outline-none">
+                            <span class="text-lg"><i class="fa-solid fa-lemon"></i></span>
+                            <span class="text-[9px] font-bold tracking-tight">Pera</span>
+                        </button>
+                        <button onclick="selectBodyShape('triangulo_inv')" id="shape_triangulo_inv" class="shape-btn border border-luxury-200 hover:border-luxury-gold rounded-xl p-2 text-center transition-all flex flex-col items-center gap-1 focus:outline-none">
+                            <span class="text-lg"><i class="fa-solid fa-sort-down"></i></span>
+                            <span class="text-[9px] font-bold tracking-tight">Trián. Inv.</span>
+                        </button>
+                        <button onclick="selectBodyShape('rectangulo')" id="shape_rectangulo" class="shape-btn border border-luxury-200 hover:border-luxury-gold rounded-xl p-2 text-center transition-all flex flex-col items-center gap-1 focus:outline-none">
+                            <span class="text-lg"><i class="fa-solid fa-square"></i></span>
+                            <span class="text-[9px] font-bold tracking-tight">Rectángulo</span>
+                        </button>
+                        <button onclick="selectBodyShape('manzana')" id="shape_manzana" class="shape-btn border border-luxury-200 hover:border-luxury-gold rounded-xl p-2 text-center transition-all flex flex-col items-center gap-1 focus:outline-none">
+                            <span class="text-lg"><i class="fa-solid fa-circle"></i></span>
+                            <span class="text-[9px] font-bold tracking-tight">Manzana</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Outfits Examples Section -->
+                <div class="bg-white rounded-3xl border border-luxury-200 p-6 shadow-sm">
+                    <h4 class="font-serif text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">¿No quieres usar tu cámara? Prueba estos conjuntos:</h4>
+                    <div class="grid grid-cols-3 gap-3">
+                        <!-- Example 1 -->
+                        <button onclick="selectExampleOutfit('casual')" class="group text-left focus:outline-none">
+                            <div class="aspect-[3/4] rounded-xl overflow-hidden border border-luxury-200 bg-gray-50 relative">
+                                <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=400&auto=format&fit=crop&q=80" alt="Casual Loose" class="w-full h-full object-cover group-hover:scale-105 transition-all">
+                                <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 to-transparent p-2 text-white">
+                                    <span class="text-[9px] uppercase font-bold tracking-widest">Ejemplo 1</span>
+                                    <p class="text-[10px] font-medium truncate">Casual / Holgado</p>
+                                </div>
+                            </div>
+                        </button>
+                        <!-- Example 2 -->
+                        <button onclick="selectExampleOutfit('streetwear')" class="group text-left focus:outline-none">
+                            <div class="aspect-[3/4] rounded-xl overflow-hidden border border-luxury-200 bg-gray-50 relative">
+                                <img src="https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=400&auto=format&fit=crop&q=80" alt="Streetwear Oversize" class="w-full h-full object-cover group-hover:scale-105 transition-all">
+                                <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 to-transparent p-2 text-white">
+                                    <span class="text-[9px] uppercase font-bold tracking-widest">Ejemplo 2</span>
+                                    <p class="text-[10px] font-medium truncate">Urbano Oversize</p>
+                                </div>
+                            </div>
+                        </button>
+                        <!-- Example 3 -->
+                        <button onclick="selectExampleOutfit('formal')" class="group text-left focus:outline-none">
+                            <div class="aspect-[3/4] rounded-xl overflow-hidden border border-luxury-200 bg-gray-50 relative">
+                                <img src="https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=400&auto=format&fit=crop&q=80" alt="Minimalist Formal" class="w-full h-full object-cover group-hover:scale-105 transition-all">
+                                <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 to-transparent p-2 text-white">
+                                    <span class="text-[9px] uppercase font-bold tracking-widest">Ejemplo 3</span>
+                                    <p class="text-[10px] font-medium truncate">Formal Simple</p>
+                                </div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sincronización Climática Widget -->
+                <div class="bg-gradient-to-br from-luxury-100 to-luxury-50 border border-luxury-200 rounded-3xl p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h4 class="font-serif text-lg font-semibold text-luxury-800">🌤️ Sincronización del Clima</h4>
+                            <p class="text-xs text-gray-500 mt-0.5">La IA adapta tus consejos según el clima de la calle.</p>
+                        </div>
+                        <span class="bg-white border border-luxury-200 px-2 py-1 rounded-md text-[10px] font-bold text-luxury-gold uppercase">Activo</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 mb-4">
+                        <div>
+                            <label class="block text-[10px] uppercase font-bold tracking-wider text-gray-400 mb-1">Temperatura</label>
+                            <div class="flex items-center gap-2">
+                                <input type="range" id="tempSlider" min="-5" max="40" value="14" oninput="updateWeatherStats()" class="w-full accent-luxury-gold">
+                                <span id="tempLabel" class="text-sm font-bold text-luxury-900 w-12 text-right">14°C</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] uppercase font-bold tracking-wider text-gray-400 mb-1">Condición</label>
+                            <select id="weatherSelect" onchange="updateWeatherStats()" class="w-full bg-white border border-luxury-200 rounded-lg p-1.5 text-xs font-medium text-luxury-800 focus:outline-none focus:ring-1 focus:ring-luxury-gold">
+                                <option value="rainy">🌧️ Lluvioso / Húmedo</option>
+                                <option value="sunny">☀️ Despejado / Soleado</option>
+                                <option value="windy">🍃 Ventoso / Fresco</option>
+                                <option value="cold">❄️ Nevando / Helado</option>
+                                <option value="cloudy">☁️ Templado / Nublado</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- COLUMNA DERECHA: Análisis, Diagnóstico & Recomendaciones (7 de 12 Cols) -->
+            <section class="lg:col-span-7 space-y-6">
+                
+                <!-- Main CTA Trigger Analysis -->
+                <div id="triggerScanContainer" class="bg-white rounded-3xl border-2 border-dashed border-luxury-200 p-8 text-center">
+                    <div class="max-w-md mx-auto space-y-4">
+                        <div class="w-16 h-16 bg-luxury-100 rounded-full flex items-center justify-center mx-auto text-luxury-gold">
+                            <i class="fa-solid fa-sparkles text-2xl animate-pulse"></i>
+                        </div>
+                        <h3 class="font-serif text-xl font-semibold">¿Listo para el veredicto de estilo?</h3>
+                        <p class="text-xs text-gray-500">Haz clic en el botón de abajo para activar los 3 niveles de escaneo de nuestra Inteligencia Artificial.</p>
+                        <button id="btnScanNow" onclick="runAIScanning()" disabled class="w-full py-4 px-6 rounded-2xl bg-gray-300 text-gray-500 font-bold text-sm tracking-wider uppercase transition-all shadow-md focus:outline-none cursor-not-allowed">
+                            Primero elige o sube un Outfit
+                        </button>
+                    </div>
+                </div>
+
+                <!-- RESULTS DASHBOARD (Hidden until scanned) -->
+                <div id="resultsDashboard" class="hidden space-y-6">
+                    
+                    <!-- Section A: AI Vision Insights + VOICE COACH -->
+                    <div class="bg-luxury-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
+                        <div class="absolute right-0 top-0 opacity-5 pointer-events-none translate-x-12 -translate-y-12">
+                            <i class="fa-solid fa-shirt text-[240px]"></i>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5 mb-5">
+                            <div class="flex items-center gap-3">
+                                <div class="h-10 w-10 bg-white/10 rounded-full flex items-center justify-center text-luxury-gold text-lg">
+                                    <i class="fa-solid fa-microscope"></i>
+                                </div>
+                                <div>
+                                    <span class="text-[9px] uppercase tracking-widest text-luxury-gold font-bold">Nivel 2: Diagnóstico IA Avanzado</span>
+                                    <h3 class="font-serif text-xl font-semibold">Análisis de Estructura e Imagen</h3>
+                                </div>
+                            </div>
+                            
+                            <!-- Botón de Asesor de Voz Premium TTS -->
+                            <div class="flex items-center gap-2">
+                                <button id="btnPlayTTS" onclick="speakStylingVerdict()" class="flex items-center gap-2 bg-luxury-gold hover:bg-luxury-goldHover text-white text-xs font-bold py-2 px-4 rounded-full transition-all focus:outline-none shadow-md">
+                                    <span id="ttsIcon"><i class="fa-solid fa-volume-high"></i></span>
+                                    <span id="ttsBtnText">Escuchar Veredicto</span>
+                                </button>
+                                
+                                <!-- Audio Wave Animation -->
+                                <div id="audioWave" class="hidden flex items-end gap-0.5 h-6 px-1">
+                                    <span class="w-1 bg-luxury-gold audio-wave-bar" style="animation-delay: 0.1s;"></span>
+                                    <span class="w-1 bg-luxury-gold audio-wave-bar" style="animation-delay: 0.3s;"></span>
+                                    <span class="w-1 bg-luxury-gold audio-wave-bar" style="animation-delay: 0.5s;"></span>
+                                    <span class="w-1 bg-luxury-gold audio-wave-bar" style="animation-delay: 0.2s;"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 divide-y md:divide-y-0 md:divide-x divide-white/10">
+                            <!-- 1. Silueta y Ajuste -->
+                            <div class="pt-4 md:pt-0 md:pr-4 space-y-2">
+                                <span class="text-[10px] uppercase font-bold tracking-wider text-gray-400 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-person-half-dress text-luxury-gold"></i> Silueta y Ajuste
+                                </span>
+                                <p id="resultSilhouette" class="text-sm font-medium text-gray-200">Detectando proporciones...</p>
+                            </div>
+
+                            <!-- 2. Paleta de Colores -->
+                            <div class="pt-4 md:pt-0 md:px-4 space-y-2">
+                                <span class="text-[10px] uppercase font-bold tracking-wider text-gray-400 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-palette text-luxury-gold"></i> Paleta de Tonos
+                                </span>
+                                <div class="flex flex-col gap-2">
+                                    <div id="resultColorPalette" class="flex gap-2 items-center">
+                                        <!-- Color dots dynamically -->
+                                    </div>
+                                    <p id="resultColorAnalysis" class="text-xs text-gray-300">Identificando contraste armonioso...</p>
+                                </div>
+                            </div>
+
+                            <!-- 3. Estilo y Contexto -->
+                            <div class="pt-4 md:pt-0 md:pl-4 space-y-2">
+                                <span class="text-[10px] uppercase font-bold tracking-wider text-gray-400 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-masks-theater text-luxury-gold"></i> Estilo & Contexto
+                                </span>
+                                <p id="resultStyle" class="text-sm font-medium text-gray-200">Categorizando outfit...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section B: El Diagnóstico (Qué Cambiar vs Qué Añadir) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        
+                        <!-- 1. MÓDULO QUÉ CAMBIAR -->
+                        <div class="bg-white rounded-3xl border border-red-100 p-6 sm:p-8 shadow-sm relative overflow-hidden flex flex-col justify-between">
+                            <div class="absolute top-0 right-0 h-24 w-24 bg-red-50/30 rounded-full translate-x-8 -translate-y-8 flex items-center justify-center text-red-400 opacity-20 pointer-events-none">
+                                <i class="fa-solid fa-scissors text-4xl"></i>
+                            </div>
+                            
+                            <div class="space-y-4 relative z-10">
+                                <div class="flex items-center gap-2 text-red-600">
+                                    <span class="text-lg"><i class="fa-solid fa-circle-minus"></i></span>
+                                    <h4 class="font-serif text-lg font-bold">Módulo "Qué Cambiar"</h4>
+                                </div>
+                                <p class="text-xs text-gray-500">Ajustes y optimizaciones de silueta y combinación recomendados por nuestra IA.</p>
+                                
+                                <div class="space-y-3 pt-2">
+                                    <div class="p-3.5 bg-red-50/50 rounded-xl border border-red-100/50">
+                                        <span class="text-[9px] uppercase font-bold tracking-wider text-red-500 block">👔 Ajustes de prendas</span>
+                                        <p id="tipGarments" class="text-xs text-gray-700 mt-1 leading-relaxed">...</p>
+                                    </div>
+                                    <div class="p-3.5 bg-red-50/50 rounded-xl border border-red-100/50">
+                                        <span class="text-[9px] uppercase font-bold tracking-wider text-red-500 block">🎨 Corrección de color</span>
+                                        <p id="tipColor" class="text-xs text-gray-700 mt-1 leading-relaxed">...</p>
+                                    </div>
+                                    <div class="p-3.5 bg-red-50/50 rounded-xl border border-red-100/50">
+                                        <span class="text-[9px] uppercase font-bold tracking-wider text-red-500 block">🪄 Trucos de estilismo</span>
+                                        <p id="tipStyling" class="text-xs text-gray-700 mt-1 leading-relaxed">...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. MÓDULO QUÉ AÑADIR -->
+                        <div class="bg-white rounded-3xl border border-emerald-100 p-6 sm:p-8 shadow-sm relative overflow-hidden flex flex-col justify-between">
+                            <div class="absolute top-0 right-0 h-24 w-24 bg-emerald-50/30 rounded-full translate-x-8 -translate-y-8 flex items-center justify-center text-emerald-400 opacity-20 pointer-events-none">
+                                <i class="fa-solid fa-wand-magic text-4xl"></i>
+                            </div>
+                            
+                            <div class="space-y-4 relative z-10">
+                                <div class="flex items-center gap-2 text-emerald-600">
+                                    <span class="text-lg"><i class="fa-solid fa-circle-plus"></i></span>
+                                    <h4 class="font-serif text-lg font-bold">Módulo "Qué Añadir"</h4>
+                                </div>
+                                <p class="text-xs text-gray-500">Eleva el look mediante layering (capas) y accesorios con sentido.</p>
+                                
+                                <div class="space-y-3 pt-2">
+                                    <div class="p-3.5 bg-emerald-50/50 rounded-xl border border-emerald-100/50">
+                                        <span class="text-[9px] uppercase font-bold tracking-wider text-emerald-500 block">🧥 Capas (Layering)</span>
+                                        <p id="tipLayering" class="text-xs text-gray-700 mt-1 leading-relaxed">...</p>
+                                    </div>
+                                    <div class="p-3.5 bg-emerald-50/50 rounded-xl border border-emerald-100/50">
+                                        <span class="text-[9px] uppercase font-bold tracking-wider text-emerald-500 block">✨ Accesorios con intención</span>
+                                        <p id="tipAccessories" class="text-xs text-gray-700 mt-1 leading-relaxed">...</p>
+                                    </div>
+                                    <div class="p-3.5 bg-emerald-50/50 rounded-xl border border-emerald-100/50">
+                                        <span class="text-[9px] uppercase font-bold tracking-wider text-emerald-500 block">👟 Calzado & Complementos</span>
+                                        <p id="tipFootwear" class="text-xs text-gray-700 mt-1 leading-relaxed">...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Guardar Look de Hoy / Diario de Estilo CTA -->
+                    <div class="bg-gradient-to-r from-luxury-100 to-white border border-luxury-200 rounded-3xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="flex items-center gap-3 text-left">
+                            <span class="text-3xl">📔</span>
+                            <div>
+                                <h4 class="font-serif text-base font-bold text-luxury-900">¿Satisfecho con la combinación?</h4>
+                                <p class="text-xs text-gray-500">Inmortaliza este outfit en tu Diario de Estilo para consultarlo cuando quieras.</p>
+                            </div>
+                        </div>
+                        <button onclick="saveCurrentOutfitToDiary()" class="bg-luxury-900 hover:bg-luxury-800 text-white text-xs font-bold px-5 py-3 rounded-xl transition-all shadow-md flex items-center gap-2 whitespace-nowrap focus:outline-none">
+                            <i class="fa-solid fa-bookmark"></i>
+                            <span>Guardar Look en mi Diario</span>
+                        </button>
+                    </div>
+
+                    <!-- Section C: Sincronización del Placard -->
+                    <div class="bg-white border border-luxury-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-luxury-100 pb-5 mb-5">
+                            <div class="flex items-center gap-3">
+                                <div class="h-10 w-10 bg-luxury-100 rounded-xl flex items-center justify-center text-luxury-gold text-lg">
+                                    <i class="fa-solid fa-tags"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-serif text-lg font-bold">Probador Inteligente de tu Placard</h4>
+                                    <p class="text-xs text-gray-500">Buscamos el accesorio/capa recomendada dentro de tu propio placard.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="placardMatchSection" class="bg-luxury-50 rounded-2xl p-6 border border-luxury-200">
+                            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                                <div class="flex items-center gap-4">
+                                    <div id="matchStatusIcon" class="h-14 w-14 rounded-full bg-luxury-gold/10 text-luxury-gold flex items-center justify-center text-2xl shrink-0">
+                                        <i class="fa-solid fa-spinner animate-spin"></i>
+                                    </div>
+                                    <div class="space-y-1">
+                                        <span class="text-[10px] uppercase font-bold tracking-wider text-luxury-gold">Artículo Clave Recomendado</span>
+                                        <h5 id="recommendedKeyItem" class="font-serif text-lg font-bold text-luxury-900">...</h5>
+                                        <p id="matchStatusDescription" class="text-xs text-gray-500">Verificando en tu base de datos de placard...</p>
+                                    </div>
+                                </div>
+
+                                <div id="matchActionContainer" class="w-full md:w-auto flex flex-col sm:flex-row gap-3">
+                                    <!-- Botones de acción dinámicos -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <!-- PANEL LATERAL DESLIZABLE (DRAWER): TU PLACARD VIRTUAL -->
+    <div id="closetDrawer" class="fixed inset-y-0 right-0 max-w-full flex z-50 transform translate-x-full transition-transform duration-300 ease-in-out">
+        <div class="w-screen max-w-md bg-white shadow-2xl flex flex-col">
+            
+            <!-- Drawer Header -->
+            <div class="p-6 border-b border-luxury-200 flex items-center justify-between bg-luxury-900 text-white">
+                <div class="flex items-center gap-2">
+                    <span class="text-luxury-gold"><i class="fa-solid fa-shirt"></i></span>
+                    <h3 class="font-serif text-xl font-bold">Mi Placard Virtual</h3>
+                </div>
+                <button onclick="toggleClosetDrawer()" class="text-gray-400 hover:text-white transition-all text-lg p-1 focus:outline-none">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Selector de Pestañas: Placard / Diario -->
+            <div class="flex border-b border-luxury-200 text-xs">
+                <button onclick="switchClosetTab('wardrobe')" id="tab_wardrobe" class="flex-1 py-3 text-center border-b-2 border-luxury-gold font-bold text-luxury-900 focus:outline-none">
+                    <i class="fa-solid fa-door-closed mr-1"></i> Mi Ropa
+                </button>
+                <button onclick="switchClosetTab('diary')" id="tab_diary" class="flex-1 py-3 text-center border-b-2 border-transparent font-medium text-gray-500 hover:text-luxury-900 transition-all focus:outline-none">
+                    <i class="fa-solid fa-book mr-1"></i> Diario (<span id="diaryCountBadge">0</span>)
+                </button>
+            </div>
+
+            <!-- Wardrobe View (Contenedor de Ropa) -->
+            <div id="wardrobeTabContent" class="flex flex-col flex-grow overflow-hidden">
+                <!-- Add new item to Closet -->
+                <div class="p-6 border-b border-luxury-100 bg-luxury-50">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-luxury-800 mb-3 flex items-center gap-1">
+                        <i class="fa-solid fa-plus-circle text-luxury-gold"></i> Añadir prenda nueva
+                    </h4>
+                    <div class="space-y-3">
+                        <input type="text" id="newClosetItemName" placeholder="Ej: Blazer negro, Gafas de sol..." class="w-full bg-white border border-luxury-200 rounded-xl px-4 py-2.5 text-xs font-medium text-luxury-900 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-luxury-gold">
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="newClosetItemCategory" class="bg-white border border-luxury-200 rounded-xl px-3 py-2 text-xs font-medium text-luxury-800 focus:outline-none focus:ring-1 focus:ring-luxury-gold">
+                                <option value="Accesorios">Accesorios</option>
+                                <option value="Capas">Capas / Abrigos</option>
+                                <option value="Calzado">Calzado</option>
+                                <option value="Tops">Tops / Remeras</option>
+                                <option value="Bottoms">Bottoms / Pantalones</option>
+                            </select>
+                            <button onclick="addCustomClosetItem()" class="bg-luxury-gold hover:bg-luxury-goldHover text-white font-bold text-xs px-4 py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-md">
+                                <i class="fa-solid fa-check"></i> Guardar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Closet Items List Container -->
+                <div class="flex-grow overflow-y-auto p-6 space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400">Prendas Guardadas</h4>
+                        <button onclick="resetClosetToDefault()" class="text-[10px] text-gray-400 hover:text-luxury-gold font-semibold flex items-center gap-1 focus:outline-none">
+                            <i class="fa-solid fa-arrows-rotate"></i> Por defecto
+                        </button>
+                    </div>
+                    <div id="closetItemsList" class="space-y-3">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diary Tab Content -->
+            <div id="diaryTabContent" class="hidden flex-grow overflow-y-auto p-6 space-y-4">
+                <div class="flex justify-between items-center mb-2">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400">Historial de Looks</h4>
+                    <button onclick="clearStyleDiary()" class="text-[10px] text-red-400 hover:text-red-600 font-semibold flex items-center gap-1 focus:outline-none">
+                        <i class="fa-regular fa-trash-can"></i> Limpiar Todo
+                    </button>
+                </div>
+                
+                <div id="styleDiaryList" class="space-y-4">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+
+            <div class="p-6 bg-luxury-100 border-t border-luxury-200">
+                <p class="text-[10px] text-gray-500 leading-relaxed text-center">
+                    ILoveDressing sincroniza tu placar para cotejarlo en tiempo real con las sugerencias de la IA.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Backdrop for Closet Drawer -->
+    <div id="drawerBackdrop" class="hidden fixed inset-0 bg-black/40 z-40 transition-opacity duration-300 backdrop-blur-xs" onclick="toggleClosetDrawer()"></div>
+
+    <!-- SETTINGS / API KEY MODAL -->
+    <div id="settingsModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl border border-luxury-200 w-full max-w-md overflow-hidden shadow-2xl transform scale-95 transition-all">
+            <div class="p-6 border-b border-luxury-100 flex justify-between items-center bg-luxury-900 text-white">
+                <h4 class="font-serif text-lg font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-luxury-gold"></i> Configuración de IA
+                </h4>
+                <button onclick="closeSettingsModal()" class="text-gray-400 hover:text-white p-1 focus:outline-none">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1">Google Gemini API Key (Opcional)</label>
+                    <input type="password" id="geminiApiKeyInput" placeholder="Introduce tu clave API (Soporta AIza... y AQ...)" class="w-full border border-luxury-200 rounded-xl px-4 py-2.5 text-xs font-medium text-luxury-900 focus:outline-none focus:ring-1 focus:ring-luxury-gold">
+                    <p class="text-[10px] text-gray-400 mt-1.5 leading-relaxed">
+                        Soporte completo para las nuevas claves de seguridad de Google AI Studio con prefijo <strong>AQ.</strong> y formato tradicional <strong>AIza</strong>.
+                    </p>
+                </div>
+                
+                <div class="bg-luxury-100 p-3.5 rounded-xl border border-luxury-200 text-[11px] text-luxury-800 space-y-1">
+                    <span class="font-bold uppercase tracking-wider block text-luxury-gold">💡 Clave inyectada con éxito</span>
+                    <p>Hemos adaptado el motor de procesamiento para admitir la validación de claves "AQ" sin conflictos de doble autenticación.</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                    <button onclick="saveApiKey()" class="bg-luxury-900 hover:bg-luxury-800 text-white font-bold text-xs py-3 rounded-xl transition-all shadow-md focus:outline-none">
+                        Guardar Ajustes
+                    </button>
+                    <button onclick="closeSettingsModal()" class="border border-luxury-200 hover:bg-luxury-100 text-luxury-800 font-bold text-xs py-3 rounded-xl transition-all focus:outline-none">
+                        Cancelar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CLIMA / CITY SELECTION MODAL -->
+    <div id="weatherModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl border border-luxury-200 w-full max-w-sm overflow-hidden shadow-2xl transform scale-95 transition-all">
+            <div class="p-6 border-b border-luxury-100 flex justify-between items-center">
+                <h4 class="font-serif text-lg font-bold text-luxury-900">Configurar Clima Local</h4>
+                <button onclick="closeWeatherModal()" class="text-gray-400 hover:text-luxury-900 p-1 focus:outline-none"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="block text-[10px] uppercase font-bold tracking-wider text-gray-400 mb-1">Ciudad o Región</label>
+                    <input type="text" id="weatherCityInput" value="Buenos Aires" class="w-full border border-luxury-200 rounded-xl px-4 py-2.5 text-xs font-medium text-luxury-900 focus:outline-none focus:ring-1 focus:ring-luxury-gold">
+                </div>
+                
+                <div class="space-y-2">
+                    <label class="block text-[10px] uppercase font-bold tracking-wider text-gray-400 mb-1">Efecto Especial Climático</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="setWeatherPreset('cold', 2)" class="p-3 border border-luxury-200 rounded-xl text-left hover:border-luxury-gold transition-all text-xs focus:outline-none">
+                            <span class="block">❄️ Helado</span>
+                            <span class="block text-[10px] text-gray-400">2°C - Nieve</span>
+                        </button>
+                        <button onclick="setWeatherPreset('rainy', 12)" class="p-3 border border-luxury-200 rounded-xl text-left hover:border-luxury-gold transition-all text-xs focus:outline-none">
+                            <span class="block">🌧️ Invierno</span>
+                            <span class="block text-[10px] text-gray-400">12°C - Lluvia</span>
+                        </button>
+                        <button onclick="setWeatherPreset('windy', 16)" class="p-3 border border-luxury-200 rounded-xl text-left hover:border-luxury-gold transition-all text-xs focus:outline-none">
+                            <span class="block">🍃 Otoño</span>
+                            <span class="block text-[10px] text-gray-400">16°C - Viento</span>
+                        </button>
+                        <button onclick="setWeatherPreset('sunny', 28)" class="p-3 border border-luxury-200 rounded-xl text-left hover:border-luxury-gold transition-all text-xs focus:outline-none">
+                            <span class="block">☀️ Verano</span>
+                            <span class="block text-[10px] text-gray-400">28°C - Despejado</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button onclick="applyWeatherModalChange()" class="w-full bg-luxury-900 hover:bg-luxury-800 text-white font-bold text-xs py-3 rounded-xl transition-all shadow-md focus:outline-none">
+                    Guardar y Sincronizar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION SYSTEM TOAST -->
+    <div id="toastNotification" class="fixed bottom-6 left-6 z-50 bg-luxury-900 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300">
+        <span id="toastIcon" class="text-luxury-gold"><i class="fa-solid fa-bell"></i></span>
+        <span id="toastMessage" class="text-xs font-semibold"></span>
+    </div>
+
+    <!-- SIMULATED STORE POPUP MODAL -->
+    <div id="storeModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl border border-luxury-200 w-full max-w-md overflow-hidden shadow-2xl">
+            <div class="bg-luxury-900 p-6 text-white flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <span class="text-luxury-gold"><i class="fa-solid fa-basket-shopping"></i></span>
+                    <h4 class="font-serif text-lg font-bold">Comprar en Tienda Asociada</h4>
+                </div>
+                <button onclick="closeStoreModal()" class="text-gray-400 hover:text-white p-1 focus:outline-none"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 space-y-6">
+                <div class="flex gap-4 items-center bg-luxury-100 p-4 rounded-2xl border border-luxury-200/50">
+                    <div class="h-16 w-16 bg-white rounded-xl flex items-center justify-center text-luxury-gold text-2xl border border-luxury-200 shadow-sm shrink-0">
+                        <i class="fa-solid fa-shirt"></i>
+                    </div>
+                    <div>
+                        <span class="text-[9px] uppercase tracking-widest text-luxury-gold font-bold">Recomendación de Estilo</span>
+                        <h5 id="storeModalItemName" class="font-serif text-md font-bold text-luxury-900">Blazer Negro Estructurado</h5>
+                        <p class="text-xs text-gray-500 mt-0.5">Tienda: VOGUE SELECTS</p>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center text-sm border-b border-luxury-100 pb-2">
+                        <span class="text-gray-500">Precio de lista:</span>
+                        <span class="font-medium line-through text-gray-400">$64.90 USD</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm border-b border-luxury-100 pb-2">
+                        <span class="text-gray-500">Código Descuento (ILoveDressing):</span>
+                        <span class="font-bold text-emerald-600">-15% EXTRA</span>
+                    </div>
+                    <div class="flex justify-between items-center text-base font-bold text-luxury-900">
+                        <span>Total con descuento:</span>
+                        <span class="text-luxury-gold">$55.16 USD</span>
+                    </div>
+                </div>
+
+                <div class="p-3 bg-emerald-50 text-emerald-800 text-[11px] rounded-xl flex gap-2 items-center">
+                    <i class="fa-solid fa-circle-check text-emerald-500"></i>
+                    <span>Este enlace de afiliados está listo. ¡Al comprar apoyas este espejo virtual!</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="simulateBuySuccess()" class="bg-luxury-900 hover:bg-luxury-800 text-white font-bold text-xs py-3 rounded-xl transition-all shadow-md focus:outline-none">
+                        Comprar Ahora
+                    </button>
+                    <button onclick="closeStoreModal()" class="border border-luxury-200 hover:bg-luxury-100 text-luxury-800 font-bold text-xs py-3 rounded-xl transition-all focus:outline-none">
+                        Volver al Espejo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Premium -->
+    <footer class="border-t border-luxury-200 bg-white/60 py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
+            <p class="font-serif text-base font-medium">ILove <span class="text-luxury-gold italic">dressing</span></p>
+            <p class="text-xs text-gray-400 max-w-md mx-auto">Hecho con amor y tecnología de Inteligencia Artificial para sincronizar tu placard, el clima y tu estilo diario sin esfuerzo.</p>
+            <p class="text-[10px] text-gray-400">© 2026 ILoveDressing. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC AND CORE SCRIPT -->
+    <script>
+        // State variables
+        let webcamStream = null;
+        let activeImageBase64 = null; 
+        let activeOutfitType = null; 
+        
+        let activeBodyShape = 'reloj_de_arena';
+        let styleDiary = [];
+        let ttsAudioElement = null;
+        let isPlayingTTS = false;
+        
+        // Initial Closet Items array (persisted or mock)
+        let closetItems = [
+            { id: 1, name: "Zapatillas blancas", category: "Calzado" },
+            { id: 2, name: "Gafas de sol", category: "Accesorios" },
+            { id: 3, name: "Cinturón de cuero marrón", category: "Accesorios" },
+            { id: 4, name: "Blazer negro", category: "Capas" },
+            { id: 5, name: "Campera de jean", category: "Capas" }
+        ];
+
+        // Setup on window load
+        window.onload = function() {
+            loadClosetFromLocalStorage();
+            loadDiaryFromLocalStorage();
+            loadApiKeyFromLocalStorage();
+            updateClosetUI();
+            updateWeatherStats();
+        }
+
+        // Key storage settings
+        function loadApiKeyFromLocalStorage() {
+            let key = localStorage.getItem('ilove_dressing_apikey');
+            // Si no hay clave cargada previamente, inyectamos tu nueva clave AQ por defecto
+            if (!key || key.trim() === "") {
+                key = "AQ.Ab8RN6Kxf6_Dx8g0xAyo-otQAUyezu2nt42LTVoaZpNuPDNJjA";
+                localStorage.setItem('ilove_dressing_apikey', key);
+            }
+            document.getElementById('geminiApiKeyInput').value = key;
+        }
+
+        function saveApiKey() {
+            let key = document.getElementById('geminiApiKeyInput').value.trim();
+            // Sanitizar la clave por si se copia con comillas o espacios accidentales
+            key = key.replace(/^["']|["']$/g, '');
+            localStorage.setItem('ilove_dressing_apikey', key);
+            closeSettingsModal();
+            showToast(key ? "Clave API de formato AQ/AIza guardada" : "API Key borrada. Usando simulación.");
+        }
+
+        function openSettingsModal() {
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').classList.add('hidden');
+        }
+
+        function loadDiaryFromLocalStorage() {
+            const saved = localStorage.getItem('ilove_dressing_diary');
+            if (saved) {
+                try {
+                    styleDiary = JSON.parse(saved);
+                } catch(e) {
+                    console.error("Error loading diary data.", e);
+                }
+            }
+            updateDiaryUI();
+        }
+
+        function saveDiaryToLocalStorage() {
+            localStorage.setItem('ilove_dressing_diary', JSON.stringify(styleDiary));
+            updateDiaryUI();
+        }
+
+        function selectBodyShape(shape) {
+            // Remove selection class from all
+            const buttons = document.querySelectorAll('.shape-btn');
+            buttons.forEach(btn => {
+                btn.className = "shape-btn border border-luxury-200 hover:border-luxury-gold rounded-xl p-2 text-center transition-all flex flex-col items-center gap-1 focus:outline-none";
+            });
+
+            // Set active selection
+            activeBodyShape = shape;
+            const activeBtn = document.getElementById(`shape_${shape}`);
+            activeBtn.className = "shape-btn border border-luxury-gold bg-luxury-100 text-luxury-900 rounded-xl p-2 text-center transition-all flex flex-col items-center gap-1 focus:outline-none";
+            
+            let shapeName = "Reloj de Arena";
+            if (shape === 'pera') shapeName = "Pera";
+            if (shape === 'triangulo_inv') shapeName = "Triángulo Invertido";
+            if (shape === 'rectangulo') shapeName = "Rectángulo";
+            if (shape === 'manzana') shapeName = "Manzana/Óvalo";
+
+            showToast(`Proporción corporal sincronizada: ${shapeName}`);
+        }
+
+        function switchClosetTab(tabName) {
+            const tabWardrobeBtn = document.getElementById('tab_wardrobe');
+            const tabDiaryBtn = document.getElementById('tab_diary');
+            const wardrobeContent = document.getElementById('wardrobeTabContent');
+            const diaryContent = document.getElementById('diaryTabContent');
+
+            if (tabName === 'wardrobe') {
+                tabWardrobeBtn.className = "flex-1 py-3 text-center border-b-2 border-luxury-gold font-bold text-luxury-900 focus:outline-none";
+                tabDiaryBtn.className = "flex-1 py-3 text-center border-b-2 border-transparent font-medium text-gray-500 hover:text-luxury-900 transition-all focus:outline-none";
+                wardrobeContent.classList.remove('hidden');
+                diaryContent.classList.add('hidden');
+            } else {
+                tabWardrobeBtn.className = "flex-1 py-3 text-center border-b-2 border-transparent font-medium text-gray-500 hover:text-luxury-900 transition-all focus:outline-none";
+                tabDiaryBtn.className = "flex-1 py-3 text-center border-b-2 border-luxury-gold font-bold text-luxury-900 focus:outline-none";
+                wardrobeContent.classList.add('hidden');
+                diaryContent.classList.remove('hidden');
+            }
+        }
+
+        function updateDiaryUI() {
+            const listContainer = document.getElementById('styleDiaryList');
+            const badgeCount = document.getElementById('diaryCountBadge');
+            
+            badgeCount.innerText = styleDiary.length;
+            listContainer.innerHTML = '';
+
+            if (styleDiary.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="text-center py-10 text-gray-400 border-2 border-dashed border-luxury-100 rounded-2xl">
+                        <i class="fa-solid fa-book-open text-2xl mb-2 text-luxury-gold/30"></i>
+                        <p class="text-xs">Aún no has guardado looks en tu diario.</p>
+                        <p class="text-[10px] text-gray-400 mt-1">Completa un escaneo y guárdalo.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            styleDiary.forEach((outfit, index) => {
+                const card = document.createElement('div');
+                card.className = "bg-white border border-luxury-200 rounded-2xl p-4 space-y-3 relative shadow-xs overflow-hidden";
+                
+                card.innerHTML = `
+                    <div class="flex gap-3">
+                        <div class="w-14 h-18 rounded-lg overflow-hidden shrink-0 border border-luxury-200 bg-gray-50">
+                            <img src="${outfit.image}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="space-y-1 text-xs">
+                            <div class="flex items-center gap-1.5 text-[9px] font-bold text-luxury-gold uppercase tracking-wider">
+                                <span>${outfit.date}</span>
+                                <span>•</span>
+                                <span>${outfit.weather}</span>
+                            </div>
+                            <h5 class="font-serif font-bold text-luxury-900 text-sm capitalize">${outfit.style}</h5>
+                            <p class="text-gray-500 text-[11px] line-clamp-2">${outfit.summary}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-luxury-100/40 p-2 rounded-xl text-[10px] text-luxury-800 flex items-center justify-between">
+                        <span class="font-medium truncate"><i class="fa-solid fa-signature text-luxury-gold mr-1"></i>Prenda Clave: <strong>${outfit.keyItem}</strong></span>
+                        <button onclick="removeDiaryOutfit(${index})" class="text-gray-400 hover:text-red-500 transition-all p-1 focus:outline-none">
+                            <i class="fa-regular fa-trash-can"></i>
+                        </button>
+                    </div>
+                `;
+                listContainer.appendChild(card);
+            });
+        }
+
+        function saveCurrentOutfitToDiary() {
+            if (!activeImageBase64) {
+                showToast("Primero toma o selecciona un outfit", true);
+                return;
+            }
+
+            const styleText = document.getElementById('resultStyle').innerText;
+            const silhouetteText = document.getElementById('resultSilhouette').innerText;
+            const keyItemText = document.getElementById('recommendedKeyItem').innerText;
+            const weatherLabel = document.getElementById('navWeatherLabel').innerText.replace("Sincronizado: ", "");
+            
+            const summaryText = `Silueta: ${silhouetteText}. Qué Cambiar: ${document.getElementById('tipGarments').innerText}`;
+
+            const outfitSave = {
+                id: Date.now(),
+                image: activeImageBase64,
+                date: new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }),
+                weather: weatherLabel,
+                style: styleText,
+                keyItem: keyItemText,
+                summary: summaryText
+            };
+
+            styleDiary.unshift(outfitSave);
+            saveDiaryToLocalStorage();
+            showToast("📸 Look inmortalizado en tu Diario de Estilo!");
+            
+            toggleClosetDrawer();
+            switchClosetTab('diary');
+        }
+
+        function removeDiaryOutfit(index) {
+            styleDiary.splice(index, 1);
+            saveDiaryToLocalStorage();
+            showToast("Look eliminado de tu diario");
+        }
+
+        function clearStyleDiary() {
+            if (confirm("¿Estás seguro de que deseas vaciar tu Diario de Estilo?")) {
+                styleDiary = [];
+                saveDiaryToLocalStorage();
+                showToast("Diario de estilo vaciado.");
+            }
+        }
+
+        // Closet Storage & Logic
+        function loadClosetFromLocalStorage() {
+            const saved = localStorage.getItem('ilove_dressing_closet');
+            if (saved) {
+                try {
+                    closetItems = JSON.parse(saved);
+                } catch(e) {
+                    console.error("Error loading closet data, resetting.", e);
+                }
+            }
+        }
+
+        function saveClosetToLocalStorage() {
+            localStorage.setItem('ilove_dressing_closet', JSON.stringify(closetItems));
+        }
+
+        function updateClosetUI() {
+            const listContainer = document.getElementById('closetItemsList');
+            const badge = document.getElementById('closetBadge');
+            
+            badge.innerText = closetItems.length;
+            listContainer.innerHTML = '';
+
+            if (closetItems.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="text-center py-8 text-gray-400 border-2 border-dashed border-luxury-100 rounded-2xl">
+                        <i class="fa-solid fa-folder-open text-2xl mb-2 text-luxury-gold/30"></i>
+                        <p class="text-xs">Tu placard está vacío.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            closetItems.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "flex items-center justify-between p-3 rounded-xl bg-luxury-100/50 border border-luxury-200/50 hover:bg-luxury-100 transition-all text-xs";
+                
+                let iconClass = "fa-tag";
+                if (item.category === 'Accesorios') iconClass = "fa-ring";
+                else if (item.category === 'Capas') iconClass = "fa-shirt";
+                else if (item.category === 'Calzado') iconClass = "fa-shoe-prints";
+                else if (item.category === 'Tops') iconClass = "fa-palette";
+                else if (item.category === 'Bottoms') iconClass = "fa-person-half-dress";
+
+                card.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-luxury-gold"><i class="fa-solid ${iconClass}"></i></span>
+                        <div>
+                            <p class="font-bold text-luxury-900">${item.name}</p>
+                            <span class="text-[9px] text-gray-400 uppercase font-bold">${item.category}</span>
+                        </div>
+                    </div>
+                    <button onclick="removeClosetItem(${item.id})" class="text-gray-400 hover:text-red-500 transition-all p-1 focus:outline-none">
+                        <i class="fa-regular fa-trash-can"></i>
+                    </button>
+                `;
+                listContainer.appendChild(card);
+            });
+        }
+
+        function addCustomClosetItem() {
+            const nameInput = document.getElementById('newClosetItemName');
+            const catSelect = document.getElementById('newClosetItemCategory');
+            const name = nameInput.value.trim();
+
+            if (!name) {
+                showToast("Por favor ingresa un nombre para la prenda", true);
+                return;
+            }
+
+            const newItem = {
+                id: Date.now(),
+                name: name,
+                category: catSelect.value
+            };
+
+            closetItems.push(newItem);
+            saveClosetToLocalStorage();
+            updateClosetUI();
+            nameInput.value = '';
+            showToast(`¡"${name}" guardado en tu placard!`);
+        }
+
+        function pcmToWav(pcm16, sampleRate) {
+            const buffer = new ArrayBuffer(44 + pcm16.length * 2);
+            const view = new DataView(buffer);
+            
+            writeString(view, 0, 'RIFF');
+            view.setUint32(4, 36 + pcm16.length * 2, true);
+            writeString(view, 8, 'WAVE');
+            writeString(view, 12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true); 
+            view.setUint16(22, 1, true); 
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true); 
+            view.setUint16(32, 2, true); 
+            view.setUint16(34, 16, true); 
+            writeString(view, 36, 'data');
+            view.setUint32(40, pcm16.length * 2, true);
+
+            for (let i = 0; i < pcm16.length; i++) {
+                view.setInt16(44 + i * 2, pcm16[i], true);
+            }
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+
+        function writeString(view, offset, string) {
+            for (let i = 0; i < string.length; i++) {
+                view.setUint8(offset + i, string.charCodeAt(i));
+            }
+        }
+
+        function base64ToArrayBuffer(base64) {
+            const binaryString = atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        async function speakStylingVerdict() {
+            if (isPlayingTTS) {
+                stopTTSPlayback();
+                return;
+            }
+
+            const playBtnText = document.getElementById('ttsBtnText');
+            const playIcon = document.getElementById('ttsIcon');
+            const audioWave = document.getElementById('audioWave');
+
+            playBtnText.innerText = "Pensando...";
+            playIcon.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i>`;
+
+            const promptText = `Di cheerful y muy sofisticado como un asesor premium de moda lo siguiente: "Hola, aquí tienes tu veredicto de estilo. Tu look principal hoy es ${document.getElementById('resultStyle').innerText}. En cuanto a tu proporción corporal, te sugiero: ${document.getElementById('tipStyling').innerText}. Y para completar tu conjunto, te recomiendo añadir: ${document.getElementById('tipLayering').innerText}. El accesorio clave final es un ${document.getElementById('recommendedKeyItem').innerText}."`;
+
+            const canvasApiKey = ""; // Let Canvas inject the key at runtime
+            const savedKey = localStorage.getItem('ilove_dressing_apikey');
+            const geminiApiKey = savedKey || canvasApiKey;
+
+            const payload = {
+                contents: [{
+                    parts: [{ text: promptText }]
+                }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: {
+                            prebuiltVoiceConfig: { voiceName: "Leda" } 
+                        }
+                    }
+                },
+                model: "gemini-2.5-flash-preview-tts"
+            };
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${geminiApiKey}`;
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error("Falla al generar audio TTS");
+
+                const result = await response.json();
+                const part = result?.candidates?.[0]?.content?.parts?.[0];
+                const audioData = part?.inlineData?.data;
+                const mimeType = part?.inlineData?.mimeType;
+
+                if (audioData && mimeType && mimeType.startsWith("audio/")) {
+                    const sampleRate = parseInt(mimeType.match(/rate=(\d+)/)?.[1] || "24000", 10);
+                    const pcmData = base64ToArrayBuffer(audioData);
+                    const pcm16 = new Int16Array(pcmData);
+                    const wavBlob = pcmToWav(pcm16, sampleRate);
+                    const audioUrl = URL.createObjectURL(wavBlob);
+
+                    ttsAudioElement = new Audio(audioUrl);
+                    ttsAudioElement.play();
+
+                    isPlayingTTS = true;
+                    playBtnText.innerText = "Detener Audio";
+                    playIcon.innerHTML = `<i class="fa-solid fa-stop"></i>`;
+                    audioWave.classList.remove('hidden');
+
+                    ttsAudioElement.onended = function() {
+                        stopTTSPlayback();
+                    };
+
+                } else {
+                    throw new Error("No se devolvió un stream de audio válido de la API");
+                }
+
+            } catch (err) {
+                console.warn("Falla en API TTS o sin clave, usando SpeechSynthesis nativo como respaldo:", err);
+                runBrowserTTSFallback(promptText);
+            }
+        }
+
+        function runBrowserTTSFallback(textToSpeak) {
+            const playBtnText = document.getElementById('ttsBtnText');
+            const playIcon = document.getElementById('ttsIcon');
+            const audioWave = document.getElementById('audioWave');
+
+            const cleanedText = textToSpeak
+                .replace(/Di cheerful y muy sofisticado como un asesor premium de moda lo siguiente: /, "")
+                .replace(/"/g, "");
+
+            speechSynthesis.cancel(); 
+
+            const utterance = new SpeechSynthesisUtterance(cleanedText);
+            utterance.lang = 'es-ES';
+            utterance.rate = 1.0;
+            utterance.pitch = 1.1;
+
+            utterance.onstart = function() {
+                isPlayingTTS = true;
+                playBtnText.innerText = "Detener Audio";
+                playIcon.innerHTML = `<i class="fa-solid fa-stop"></i>`;
+                audioWave.classList.remove('hidden');
+            };
+
+            utterance.onend = function() {
+                stopTTSPlayback();
+            };
+
+            utterance.onerror = function() {
+                stopTTSPlayback();
+            };
+
+            speechSynthesis.speak(utterance);
+            ttsAudioElement = utterance;
+        }
+
+        function stopTTSPlayback() {
+            if (ttsAudioElement) {
+                if (ttsAudioElement.pause && typeof ttsAudioElement.pause === "function") {
+                    ttsAudioElement.pause();
+                }
+            }
+            speechSynthesis.cancel();
+            
+            ttsAudioElement = null;
+            isPlayingTTS = false;
+            document.getElementById('ttsBtnText').innerText = "Escuchar Veredicto";
+            document.getElementById('ttsIcon').innerHTML = `<i class="fa-solid fa-volume-high"></i>`;
+            document.getElementById('audioWave').classList.add('hidden');
+        }
+
+        function removeClosetItem(id) {
+            const index = closetItems.findIndex(i => i.id === id);
+            if (index !== -1) {
+                const name = closetItems[index].name;
+                closetItems.splice(index, 1);
+                saveClosetToLocalStorage();
+                updateClosetUI();
+                showToast(`Se eliminó "${name}" de tu placard`);
+            }
+        }
+
+        function resetClosetToDefault() {
+            closetItems = [
+                { id: 1, name: "Zapatillas blancas", category: "Calzado" },
+                { id: 2, name: "Gafas de sol", category: "Accesorios" },
+                { id: 3, name: "Cinturón de cuero marrón", category: "Accesorios" },
+                { id: 4, name: "Blazer negro", category: "Capas" },
+                { id: 5, name: "Campera de jean", category: "Capas" }
+            ];
+            saveClosetToLocalStorage();
+            updateClosetUI();
+            showToast("Placard reestablecido por defecto");
+        }
+
+        function toggleClosetDrawer() {
+            const drawer = document.getElementById('closetDrawer');
+            const backdrop = document.getElementById('drawerBackdrop');
+            
+            if (drawer.classList.contains('translate-x-full')) {
+                drawer.classList.remove('translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                drawer.classList.add('translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toastNotification');
+            const toastMsg = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+
+            toastMsg.innerText = message;
+            if (isError) {
+                toastIcon.innerHTML = `<i class="fa-solid fa-circle-exclamation text-red-400"></i>`;
+            } else {
+                toastIcon.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i>`;
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        async function startWebcam() {
+            const video = document.getElementById('webcamVideo');
+            const container = document.getElementById('cameraContainer');
+            const placeholder = document.getElementById('mirrorPlaceholder');
+            const imgPreview = document.getElementById('mirrorImagePreview');
+            const snapshotControls = document.getElementById('snapshotControls');
+
+            imgPreview.classList.add('hidden');
+            placeholder.classList.add('hidden');
+
+            try {
+                if (webcamStream) {
+                    stopWebcamStream();
+                }
+
+                webcamStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: "user" },
+                    audio: false
+                });
+
+                video.srcObject = webcamStream;
+                container.classList.remove('hidden');
+                snapshotControls.classList.remove('hidden');
+                showToast("Espejo virtual activado con éxito");
+            } catch (err) {
+                console.error("No se pudo iniciar la cámara: ", err);
+                showToast("No pudimos acceder a tu cámara. Intenta subir un archivo.", true);
+                placeholder.classList.remove('hidden');
+                container.classList.add('hidden');
+                snapshotControls.classList.add('hidden');
+            }
+        }
+
+        function stopWebcamStream() {
+            if (webcamStream) {
+                webcamStream.getTracks().forEach(track => track.stop());
+                webcamStream = null;
+            }
+            document.getElementById('cameraContainer').classList.add('hidden');
+            document.getElementById('snapshotControls').classList.add('hidden');
+        }
+
+        function captureSnapshot() {
+            const video = document.getElementById('webcamVideo');
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth || 640;
+            canvas.height = video.videoHeight || 480;
+            
+            const ctx = canvas.getContext('2d');
+            ctx.translate(canvas.width, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            const dataUrl = canvas.toDataURL('image/jpeg');
+            const imgPreview = document.getElementById('mirrorImagePreview');
+            imgPreview.src = dataUrl;
+            imgPreview.classList.remove('hidden');
+            
+            activeImageBase64 = dataUrl;
+            activeOutfitType = 'custom';
+
+            stopWebcamStream();
+            enableScanCTA();
+            showToast("Foto de espejo capturada exitosamente");
+        }
+
+        function handleImageUpload(event) {
+            stopWebcamStream();
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imgPreview = document.getElementById('mirrorImagePreview');
+                imgPreview.src = e.target.result;
+                imgPreview.classList.remove('hidden');
+                document.getElementById('mirrorPlaceholder').classList.add('hidden');
+
+                activeImageBase64 = e.target.result;
+                activeOutfitType = 'custom';
+                
+                enableScanCTA();
+                showToast("Outfit cargado. ¡Presiona el botón de escaneo!");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function selectExampleOutfit(type) {
+            stopWebcamStream();
+            activeOutfitType = type;
+            const imgPreview = document.getElementById('mirrorImagePreview');
+            const placeholder = document.getElementById('mirrorPlaceholder');
+
+            let imageUrl = "";
+            if (type === 'casual') {
+                imageUrl = "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&auto=format&fit=crop&q=80";
+            } else if (type === 'streetwear') {
+                imageUrl = "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=600&auto=format&fit=crop&q=80";
+            } else if (type === 'formal') {
+                imageUrl = "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=600&auto=format&fit=crop&q=80";
+            }
+
+            imgPreview.src = imageUrl;
+            imgPreview.classList.remove('hidden');
+            placeholder.classList.add('hidden');
+
+            convertImgToBase64(imageUrl, function(base64Data) {
+                activeImageBase64 = base64Data;
+                enableScanCTA();
+                showToast("Outfit de ejemplo seleccionado");
+            });
+        }
+
+        function convertImgToBase64(url, callback) {
+            const xhr = new XMLHttpRequest();
+            xhr.onload = function() {
+                const reader = new FileReader();
+                reader.onloadend = function() {
+                    callback(reader.result);
+                }
+                reader.readAsDataURL(xhr.response);
+            };
+            xhr.open('GET', url);
+            xhr.responseType = 'blob';
+            xhr.send();
+        }
+
+        function enableScanCTA() {
+            const btn = document.getElementById('btnScanNow');
+            btn.disabled = false;
+            btn.className = "w-full py-4 px-6 rounded-2xl bg-luxury-gold hover:bg-luxury-goldHover text-white font-bold text-sm tracking-wider uppercase transition-all shadow-md focus:outline-none cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0";
+            btn.innerText = "¡Iniciar Escaneo Inteligente!";
+        }
+
+        function updateWeatherStats() {
+            const tempVal = document.getElementById('tempSlider').value;
+            const condition = document.getElementById('weatherSelect').value;
+            const tempLabel = document.getElementById('tempLabel');
+            const navWeatherLabel = document.getElementById('navWeatherLabel');
+            const navWeatherIcon = document.getElementById('navWeatherIcon');
+
+            tempLabel.innerText = `${tempVal}°C`;
+            
+            let conditionSpanish = "";
+            let emoji = "☁️";
+            
+            if (condition === 'rainy') { conditionSpanish = "Lluvia"; emoji = "🌧️"; }
+            else if (condition === 'sunny') { conditionSpanish = "Despejado"; emoji = "☀️"; }
+            else if (condition === 'windy') { conditionSpanish = "Ventoso"; emoji = "🍃"; }
+            else if (condition === 'cold') { conditionSpanish = "Helado"; emoji = "❄️"; }
+            else if (condition === 'cloudy') { conditionSpanish = "Templado/Nublado"; emoji = "☁️"; }
+
+            navWeatherLabel.innerText = `Sincronizado: Buenos Aires, ${tempVal}°C (${conditionSpanish})`;
+            navWeatherIcon.innerHTML = `<span class="text-lg">${emoji}</span>`;
+        }
+
+        function openWeatherModal() {
+            document.getElementById('weatherModal').classList.remove('hidden');
+        }
+
+        function closeWeatherModal() {
+            document.getElementById('weatherModal').classList.add('hidden');
+        }
+
+        function setWeatherPreset(condition, temp) {
+            document.getElementById('weatherSelect').value = condition;
+            document.getElementById('tempSlider').value = temp;
+            updateWeatherStats();
+        }
+
+        function applyWeatherModalChange() {
+            const city = document.getElementById('weatherCityInput').value || "Buenos Aires";
+            const tempVal = document.getElementById('tempSlider').value;
+            const condition = document.getElementById('weatherSelect').value;
+            
+            let conditionSpanish = "Despejado";
+            if (condition === 'rainy') conditionSpanish = "Lluvia";
+            if (condition === 'windy') conditionSpanish = "Viento";
+            if (condition === 'cold') conditionSpanish = "Nieve";
+            if (condition === 'cloudy') conditionSpanish = "Nublado";
+
+            document.getElementById('navWeatherLabel').innerText = `Sincronizado: ${city}, ${tempVal}°C (${conditionSpanish})`;
+            closeWeatherModal();
+            showToast(`Clima en ${city} actualizado`);
+        }
+
+        const localStylingEngine = {
+            casual: {
+                silhouette: "Silueta Recta / Holgada con caída suave",
+                palette: ["#FFFFFF", "#1E3A8A", "#94A3B8"],
+                paletteAnalysis: "Blanco minimalista, azul marino clásico y matiz gris neutro.",
+                styleContext: "Casual Urbano / Atemporal",
+                queCambiar: {
+                    prendas: "La remera holgada desdibuja tu talle. Para tu silueta de reloj de arena, te aconsejamos entallar ligeramente la cintura o fajarla de un solo lado para crear armonía visual.",
+                    color: "El blanco puro funciona, pero compite en contraste extremo. Recomendamos un matiz crema o tiza para suavizar la paleta de colores.",
+                    trucos: "Aplica la técnica de meter la remera por el frente (el clásico 'french tuck') y dobla dos veces la botamanga de tus pantalones para estilizar los tobillos."
+                },
+                queAnadir: {
+                    capas: "Añade una campera de jean estructurada de corte recto (o un blazer negro) para añadir estructura a los hombros.",
+                    accesorios: "Añade un cinturón de cuero marrón para definir tu línea de cintura y cortar el monocromo.",
+                    calzadoClima: "Perfecto para combinar con zapatillas blancas de cuero de suela plana.",
+                    articuloClave: "Cinturón de cuero marrón"
+                }
+            },
+            streetwear: {
+                silhouette: "Estructura Oversize amplia con estética de volumen bajo",
+                palette: ["#111827", "#4B5563", "#D1D5DB"],
+                paletteAnalysis: "Monocromo industrial, tonos carbón y grafito contrastados.",
+                styleContext: "Urbano Deportivo / Streetwear contemporáneo",
+                queCambiar: {
+                    prendas: "Ambas piezas son extremadamente sobredimensionadas. Para equilibrar tu fisionomía, es fundamental jugar con la ley de compensación: de acuerdo a tu tipo de cuerpo, te recomendamos prenda superior holgada y prenda inferior ceñida, o viceversa.",
+                    color: "Los tonos carbón se ven planos. Cambia la sudadera por un color acento cálido como mostaza o verde oliva para crear impacto visual.",
+                    trucos: "Sube las mangas de la sudadera hasta los antebrazos para dejar ver tus muñecas. Esto instantáneamente adelgaza la silueta visualmente."
+                },
+                queAnadir: {
+                    capas: "Para este clima, añade un chaleco acolchado negro o un piloto impermeable si el clima se torna tormentoso.",
+                    accesorios: "Suma unas gafas de sol retro y una cadena minimalista plateada para destacar el cuello.",
+                    calzadoClima: "Unas zapatillas chunky oscuras combinarán excelente.",
+                    articuloClave: "Gafas de sol"
+                }
+            },
+            formal: {
+                silhouette: "Silueta estructurada / Sastrería de corte recto",
+                palette: ["#0F172A", "#FFFFFF", "#B45309"],
+                paletteAnalysis: "Azul medianoche profundo con contrastes nítidos de blanco y detalles caramelo.",
+                styleContext: "Formal Clásico / Business Casual",
+                queCambiar: {
+                    prendas: "El saco te queda ligeramente desbocado en los hombros. Convendría entallarlo para destacar una postura erguida y balancear perfectamente tu proporción corporal.",
+                    color: "Los zapatos de tono mate compiten de forma abrupta con el azul. Sustitúyelos por unos zapatos de cuero marrón oscuro, o zapatillas blancas minimalistas si buscas look casual.",
+                    trucos: "Desabrocha el último botón del saco (regla de oro de sastre) para darle una caída más orgánica al movimiento."
+                },
+                queAnadir: {
+                    capas: "Suma un blazer negro estructurado sobre los hombros si quieres mayor seriedad formal.",
+                    accesorios: "Falta un elemento de quiebre. Agrega un reloj con correa de cuero marrón o un pañuelo de bolsillo blanco satinado.",
+                    calzadoClima: "Unos mocasines de gamuza serán espectaculares para este clima actual.",
+                    articuloClave: "Blazer negro"
+                }
+            }
+        };
+
+        function runAIScanning() {
+            if (!activeImageBase64) {
+                showToast("Por favor selecciona o saca una foto primero", true);
+                return;
+            }
+
+            stopTTSPlayback();
+
+            const resultsDashboard = document.getElementById('resultsDashboard');
+            const triggerContainer = document.getElementById('triggerScanContainer');
+            const scanner = document.getElementById('scannerOverlay');
+            
+            triggerContainer.classList.add('hidden');
+            resultsDashboard.classList.add('hidden');
+            scanner.classList.remove('hidden');
+
+            const states = [
+                { text: "Estudiando Silueta y Proporciones...", time: 0 },
+                { text: "Decodificando Paleta de Colores...", time: 1000 },
+                { text: "Sincronizando Estado Climático...", time: 2000 },
+                { text: "Cotejando con tu Silueta Corporal...", time: 2800 },
+                { text: "Contrastando con tu Placard...", time: 3500 }
+            ];
+
+            const statusText = document.getElementById('scanStatusText');
+
+            states.forEach(state => {
+                setTimeout(() => {
+                    statusText.innerText = state.text;
+                }, state.time);
+            });
+
+            setTimeout(async () => {
+                scanner.classList.add('hidden');
+                resultsDashboard.classList.remove('hidden');
+                
+                await queryGeminiStylist();
+                
+                resultsDashboard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 4500);
+        }
+
+        async function queryGeminiStylist() {
+            const canvasApiKey = ""; // Let Canvas inject the key at runtime
+            const savedKey = localStorage.getItem('ilove_dressing_apikey');
+            const geminiApiKey = savedKey || canvasApiKey;
+
+            const curTemp = document.getElementById('tempSlider').value;
+            const curCondition = document.getElementById('weatherSelect').value;
+
+            let shapeText = "Reloj de Arena (Hourglass)";
+            if (activeBodyShape === 'pera') shapeText = "Pera / Triángulo (Pear)";
+            if (activeBodyShape === 'triangulo_inv') shapeText = "Triángulo Invertido (Inverted Triangle)";
+            if (activeBodyShape === 'rectangulo') shapeText = "Rectángulo (Rectangle)";
+            if (activeBodyShape === 'manzana') shapeText = "Manzana / Óvalo (Apple)";
+
+            const userQuery = `Analiza detalladamente el outfit que se muestra en la imagen adjunta de forma realista. 
+            Debes ser extremadamente fiel a lo que ves. Identifica los colores reales de la ropa del usuario de forma ultra precisa.
+            Considera que el clima actual de la ciudad es de ${curTemp}°C con estado de ${curCondition}, y que la silueta declarada del usuario es ${shapeText}.
+            Determina:
+            1. Silueta del outfit.
+            2. Los 3 colores dominantes exactos en formato hexadecimal (ej: "#FFC0CB", "#000000"). Analiza fielmente los colores reales de la prenda en la foto, por ejemplo, si es un outfit de color rosa y negro, pon rosa y negro en la paleta. No inventes colores que no estén en la foto.
+            3. Estilo principal (ej: Casual, Streetwear, Formal, Deportivo, Minimalista).
+            4. Qué cambiar (consejos detallados en español de ajustes de prendas priorizando balancear su tipo de cuerpo ${shapeText}, combinación de color y trucos sencillos de estilista).
+            5. Qué añadir (capas recomendadas para el clima, accesorios con intención y el tipo de calzado).
+            6. "articuloClave": Recomienda una prenda específica en español que combine idealmente (ej: "Blazer negro", "Gafas de sol", "Cinturón de cuero marrón", "Zapatillas blancas"). Debe ser conciso y coincidir con posibles prendas de un armario común.`;
+
+            setResultsToLoading();
+
+            try {
+                if (!activeImageBase64) {
+                    throw new Error("No hay imagen cargada para escanear.");
+                }
+
+                let cleanBase64 = activeImageBase64;
+                let mimeType = "image/jpeg";
+                if (activeImageBase64.includes(';base64,')) {
+                    const parts = activeImageBase64.split(';base64,');
+                    mimeType = parts[0].replace('data:', '');
+                    cleanBase64 = parts[1];
+                }
+
+                const payload = {
+                    contents: [{
+                        parts: [
+                            { text: userQuery },
+                            {
+                                inlineData: {
+                                    mimeType: mimeType,
+                                    data: cleanBase64
+                                }
+                            }
+                        ]
+                    }],
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                silhouette: { type: "STRING" },
+                                palette: { type: "ARRAY", items: { type: "STRING" } },
+                                paletteAnalysis: { type: "STRING" },
+                                styleContext: { type: "STRING" },
+                                queCambiar: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        prendas: { type: "STRING" },
+                                        color: { type: "STRING" },
+                                        trucos: { type: "STRING" }
+                                    },
+                                    required: ["prendas", "color", "trucos"]
+                                },
+                                queAnadir: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        capas: { type: "STRING" },
+                                        accesorios: { type: "STRING" },
+                                        calzadoClima: { type: "STRING" },
+                                        articuloClave: { type: "STRING" }
+                                    },
+                                    required: ["capas", "accesorios", "calzadoClima", "articuloClave"]
+                                }
+                            },
+                            required: ["silhouette", "palette", "paletteAnalysis", "styleContext", "queCambiar", "queAnadir"]
+                        }
+                    }
+                };
+
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiApiKey}`;
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error("Falla al conectar con la API de Gemini");
+                }
+
+                const result = await response.json();
+                const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (jsonText) {
+                    const parsedData = JSON.parse(jsonText);
+                    renderAnalysis(parsedData);
+                    showToast("¡Análisis real de Gemini Vision completado!");
+                } else {
+                    throw new Error("Formato de respuesta vacío de Gemini");
+                }
+
+            } catch (err) {
+                console.warn("Falla en API Vision o sin clave. Activando motor de respaldo con datos inteligentes:", err);
+                let mockOutput;
+                if (activeOutfitType && activeOutfitType !== 'custom') {
+                    mockOutput = localStylingEngine[activeOutfitType];
+                } else {
+                    mockOutput = generateLocalSmartBackup(curTemp, curCondition);
+                }
+                renderAnalysis(mockOutput);
+                showToast("Espejo en modo simulación debido a error de conexión o clave API.");
+            }
+        }
+
+        function setResultsToLoading() {
+            document.getElementById('resultSilhouette').innerText = "Cargando silueta...";
+            document.getElementById('resultColorAnalysis').innerText = "Procesando colores...";
+            document.getElementById('resultStyle').innerText = "Determinando contexto...";
+            document.getElementById('tipGarments').innerText = "Generando consejos...";
+            document.getElementById('tipColor').innerText = "Generando consejos...";
+            document.getElementById('tipStyling').innerText = "Generando consejos...";
+            document.getElementById('tipLayering').innerText = "Generando consejos...";
+            document.getElementById('tipAccessories').innerText = "Generando consejos...";
+            document.getElementById('tipFootwear').innerText = "Generando consejos...";
+            document.getElementById('recommendedKeyItem').innerText = "...";
+        }
+
+        function generateLocalSmartBackup(temp, condition) {
+            let recommendedItem = "Blazer negro";
+            let layeringAdv = "Usa una gabardina para capear el viento.";
+            
+            if (temp < 10) {
+                recommendedItem = "Bufanda gris";
+                layeringAdv = "Suma obligatoriamente un abrigo largo estructurado tipo trench o puffer.";
+            } else if (temp > 25) {
+                recommendedItem = "Gafas de sol";
+                layeringAdv = "La remera sola es suficiente. Añade un chaleco utilitario muy liviano como tercera pieza.";
+            } else if (condition === 'rainy') {
+                recommendedItem = "Piloto impermeable";
+                layeringAdv = "Un abrigo impermeable liviano o cortavientos oscuro cerrará perfecto tu look.";
+            }
+
+            // Adjust advice according to active body shape
+            let bodyShapeAdvice = "Tu prenda superior genera un volumen un poco cuadrado. Te recomendamos meterla un poco por el frente (French Tuck) para que luzca estructurada.";
+            if (activeBodyShape === 'pera') {
+                bodyShapeAdvice = "Dado tu tipo de cuerpo Pera, las prendas superiores holgadas desvían la mirada al torso. Sube los hombros y entalla la cintura con sutileza.";
+            } else if (activeBodyShape === 'triangulo_inv') {
+                bodyShapeAdvice = "Para tu fisionomía de Triángulo Invertido, el volumen holgado superior debe compensarse con un pantalón con caída o botas pesadas para equilibrar.";
+            } else if (activeBodyShape === 'rectangulo') {
+                bodyShapeAdvice = "Para tu figura Rectangular, el truco estrella es marcar la línea media usando cinturones o ajustando la remera cruzada.";
+            } else if (activeBodyShape === 'manzana') {
+                bodyShapeAdvice = "Para tu figura de Manzana, opta por escotes en V e introduce líneas verticales utilizando tu tercera pieza abierta para estilizar el torso.";
+            }
+
+            return {
+                silhouette: `Silueta Adaptada a tu fisionomía de ${activeBodyShape.replace('_', ' ')}`,
+                palette: ["#1F1E1A", "#FFFFFF", "#C5A880"],
+                paletteAnalysis: "Carbón profundo, acentos de tiza clásicos y tonos oro apagados.",
+                styleContext: "Casual Chic Sincronizado",
+                queCambiar: {
+                    prendas: bodyShapeAdvice,
+                    color: "Los tonos que vistes se complementan bastante bien. Intenta desaturar un poco los complementos.",
+                    trucos: "Remanga tus puños a 3/4 para balancear visualmente la silueta y dar ligereza al tren superior."
+                },
+                queAnadir: {
+                    capas: layeringAdv,
+                    accesorios: "Añade una cadena minimalista metálica que calce por sobre tu remera.",
+                    calzadoClima: temp < 15 ? "Mocasines cerrados de cuero o botas abrigadas." : "Zapatillas planas ligeras que respiren.",
+                    articuloClave: recommendedItem
+                }
+            };
+        }
+
+        function renderAnalysis(data) {
+            document.getElementById('resultSilhouette').innerText = data.silhouette || "Silueta balanceada estándar";
+            
+            const paletteContainer = document.getElementById('resultColorPalette');
+            paletteContainer.innerHTML = '';
+            
+            const colors = data.palette || ["#000000", "#FFFFFF", "#888888"];
+            colors.forEach(col => {
+                const dot = document.createElement('span');
+                dot.className = "h-6 w-6 rounded-full border border-white/20 inline-block shadow-sm transition-transform hover:scale-110";
+                dot.style.backgroundColor = col;
+                dot.title = col;
+                paletteContainer.appendChild(dot);
+            });
+
+            document.getElementById('resultColorAnalysis').innerText = data.paletteAnalysis || "Contraste moderno de tonos otoñales.";
+            document.getElementById('resultStyle').innerText = data.styleContext || "Casual contemporáneo";
+
+            document.getElementById('tipGarments').innerText = data.queCambiar?.prendas || "Sin cambios requeridos en volumen.";
+            document.getElementById('tipColor').innerText = data.queCambiar?.color || "Combinación armónica perfecta.";
+            document.getElementById('tipStyling').innerText = data.queCambiar?.trucos || "Agrega un doblez simple en la botamanga.";
+
+            document.getElementById('tipLayering').innerText = data.queAnadir?.capas || "Agrega un blazer clásico para estructurar.";
+            document.getElementById('tipAccessories').innerText = data.queAnadir?.accesorios || "Suma un reloj de correa neutra.";
+            document.getElementById('tipFootwear').innerText = data.queAnadir?.calzadoClima || "Ideal para usar con mocasines ligeros.";
+
+            const keyItem = data.queAnadir?.articuloClave || "Gafas de sol";
+            document.getElementById('recommendedKeyItem').innerText = keyItem;
+
+            checkClosetMatching(keyItem);
+        }
+
+        function checkClosetMatching(itemName) {
+            const statusIcon = document.getElementById('matchStatusIcon');
+            const statusDesc = document.getElementById('matchStatusDescription');
+            const actionsContainer = document.getElementById('matchActionContainer');
+
+            const cleanString = (str) => str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+            const target = cleanString(itemName);
+
+            const found = closetItems.find(item => {
+                const currentName = cleanString(item.name);
+                return currentName.includes(target) || target.includes(currentName);
+            });
+
+            if (found) {
+                statusIcon.className = "h-14 w-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl shrink-0";
+                statusIcon.innerHTML = `<i class="fa-solid fa-circle-check animate-bounce"></i>`;
+                statusDesc.innerHTML = `🎉 <strong>¡Prenda Disponible!</strong> Encontramos "${found.name}" guardado en tu placard virtual. No necesitas comprar nada nuevo, ¡búscalo y úsalo!`;
+                
+                actionsContainer.innerHTML = `
+                    <button onclick="toggleClosetDrawer()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-5 py-3 rounded-xl transition-all shadow-md flex items-center gap-1.5 justify-center focus:outline-none">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <span>Abrir Mi Placard</span>
+                    </button>
+                `;
+            } else {
+                statusIcon.className = "h-14 w-14 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl shrink-0";
+                statusIcon.innerHTML = `<i class="fa-solid fa-basket-shopping"></i>`;
+                statusDesc.innerHTML = `⚠️ No tienes un <strong>"${itemName}"</strong> en tu placard virtual. Te sugerimos comprar una pieza de alta calidad o agregarla si ya la tienes.`;
+
+                actionsContainer.innerHTML = `
+                    <button onclick="openStoreModal('${itemName}')" class="bg-luxury-900 hover:bg-luxury-800 text-white font-bold text-xs px-5 py-3 rounded-xl transition-all shadow-md flex items-center gap-1.5 justify-center focus:outline-none">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span>Ver tienda asociada</span>
+                    </button>
+                    <button onclick="quickAddRecommendedToCloset('${itemName}')" class="border border-luxury-200 hover:bg-luxury-100 text-luxury-800 font-bold text-xs px-5 py-3 rounded-xl transition-all flex items-center gap-1.5 justify-center focus:outline-none">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Ya lo tengo</span>
+                    </button>
+                `;
+            }
+        }
+
+        function quickAddRecommendedToCloset(name) {
+            const newItem = {
+                id: Date.now(),
+                name: name,
+                category: "Accesorios"
+            };
+            closetItems.push(newItem);
+            saveClosetToLocalStorage();
+            updateClosetUI();
+            checkClosetMatching(name);
+            showToast(`¡"${name}" agregado a tu Placard con un clic!`);
+        }
+
+        function openStoreModal(itemName) {
+            document.getElementById('storeModalItemName').innerText = itemName + " Elegante";
+            document.getElementById('storeModal').classList.remove('hidden');
+        }
+
+        function closeStoreModal() {
+            document.getElementById('storeModal').classList.add('hidden');
+        }
+
+        function simulateBuySuccess() {
+            closeStoreModal();
+            showToast("🛒 ¡Compra simulada con éxito con tu cupón del 15%!");
+            
+            const boughtItem = document.getElementById('storeModalItemName').innerText;
+            const cleanedBought = boughtItem.replace(" Elegante", "");
+            
+            setTimeout(() => {
+                quickAddRecommendedToCloset(cleanedBought);
+            }, 800);
+        }
+    </script>
+</body>
+</html>
